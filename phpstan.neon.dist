@@ -7,3 +7,10 @@ parameters:
     paths:
         - src
     tmpDir: build/phpstan
+    ignoreErrors:
+        # The template is picked at runtime, and larastan cannot resolve a package's
+        # namespaced views without booting an application that has registered them.
+        -
+            identifier: argument.type
+            message: '#expects view-string#'
+            path: src/Block/Block.php

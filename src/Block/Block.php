@@ -159,7 +159,15 @@ class Block
 			return [];
 		}
 
-		return $config;
+		$connections = [];
+
+		foreach ($config as $name => $label) {
+			if (is_string($name) && is_string($label)) {
+				$connections[$name] = $label;
+			}
+		}
+
+		return $connections;
 	}
 
 	/**

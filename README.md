@@ -13,21 +13,57 @@ An acorn package providing a "Query Block" for the Gutenberg editor.
 ## Requirements
 
 - [Sage](https://github.com/roots/sage) >= 10.0
-- [Acorn](https://github.com/roots/acorn) 4 or 5
+- [Acorn](https://github.com/roots/acorn) 5
 
 ## Installation
 
-1. Install this package with Composer:
+This package is a `wordpress-package`: it is installed into the site's webroot
+rather than into `vendor/`, so that the editor assets it ships can be served by
+the web server.
+
+1. Allow the Composer plugin that places it there:
+
+    ```sh
+    composer config allow-plugins.yard/wp-package-installer true
+    ```
+
+2. Set the install directory (Bedrock / Sage projects):
+
+    ```sh
+    composer config extra.wordpress-packages-install-dir web/app/packages
+    ```
+
+3. Ignore the packages directory:
+
+    ```sh
+    echo "web/app/packages" >> .gitignore
+    ```
+
+4. Install this package with Composer:
 
     ```sh
     composer require yard/query-block
     ```
 
-2. Run the Acorn WP-CLI command to discover this package:
+5. Run the Acorn WP-CLI command to discover this package:
 
     ```shell
     wp acorn package:discover
     ```
+
+## Upgrading to v3
+
+Before v3 the editor assets were served through an Acorn route, whose URL was
+built from `app.url` — one fixed host for a whole multisite network. Subsites
+therefore loaded the assets from another site's domain, which WordPress 7.1
+blocks in the admin. v3 drops the route and resolves the assets from the
+webroot of the site being edited.
+
+Apply steps 1 to 3 above, then:
+
+```sh
+composer require yard/query-block:^3.0 -W
+```
 
 ## Usage
 

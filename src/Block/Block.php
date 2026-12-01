@@ -10,11 +10,12 @@ use Illuminate\Contracts\View\View;
 use WP_REST_Response;
 use Yard\Data\PostData;
 use Yard\QueryBlock\Query\PostQuery;
-use Yard\QueryBlock\Traits\Helpers;
+
+use function Yard\WordPressPackageInstaller\package_url;
 
 class Block
 {
-	use Helpers;
+	private const PACKAGE = 'yard/query-block';
 
 	private const VERSION = 'v1.0.17';
 
@@ -63,20 +64,32 @@ class Block
 		]);
 	}
 
+	/**
+	 * `package_url()` returns null when the package sits outside the webroot, which
+	 * means the project is missing `extra.wordpress-packages-install-dir`. Registering
+	 * the handles anyway would only produce a 404 for every editor.
+	 */
 	public function enqueueAssets(): void
 	{
+		$script = package_url(self::PACKAGE, '/public/index.js');
+		$style = package_url(self::PACKAGE, '/public/index.css');
+
+		if (! $script || ! $style) {
+			return;
+		}
+
 		$deps = require __DIR__.'/../../public/index.asset.php';
 
 		wp_register_script(
 			handle: self::SCRIPT_HANDLE,
-			src: $this->appendToBaseUrl('/yard/query-block/assets/js/index'),
+			src: $script,
 			deps: $deps['dependencies'],
 			ver: self::VERSION,
 		);
 
 		wp_register_style(
 			handle: self::STYLE_HANDLE,
-			src: $this->appendToBaseUrl('/yard/query-block/assets/css/index'),
+			src: $style,
 			ver: self::VERSION
 		);
 	}

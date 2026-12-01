@@ -1,12 +1,13 @@
 {
 	"name": "yard/query-block",
-	"type": "package",
+	"type": "wordpress-package",
 	"description": "A query block for the Gutenberg editor.",
 	"license": "MIT",
 	"config": {
 		"sort-packages": true,
 		"allow-plugins": {
-			"pestphp/pest-plugin": true
+			"pestphp/pest-plugin": true,
+			"yard/wp-package-installer": true
 		},
 		"platform": {
 			"php": "8.2"
@@ -18,7 +19,8 @@
 		"php": "^8.2",
 		"spatie/laravel-package-tools": "^1.16",
 		"webmozart/assert": "^1.11",
-		"yard/data": "^2.0"
+		"yard/data": "^2.0",
+		"yard/wp-package-installer": "^1.2"
 	},
 	"require-dev": {
 		"larastan/larastan": "^3.0",

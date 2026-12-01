@@ -75,10 +75,10 @@ class PostQuery implements QueryInterface
 		}
 
 		if ($this->attributes->enableConnection()) {
-			$query->where(function ($query) {
+			$query->where(function (PostBuilder $query): void {
 				$connected = $this->attributes->postConnections();
 				foreach ($connected as $connection) {
-					$query->orWhere(function ($q) use ($connection) {
+					$query->orWhere(function (PostBuilder $q) use ($connection): void {
 						$q->where('post_type', $connection['post_type'])
 							->whereHas('meta', function ($metaQuery) use ($connection) {
 								$metaQuery

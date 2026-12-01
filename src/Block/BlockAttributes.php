@@ -73,9 +73,10 @@ class BlockAttributes extends Data
 	 */
 	public function postTypes(): array
 	{
-		return collect($this->postTypes)
-			->map(fn (array $postType): string => $postType['value'])
-			->all();
+		return array_map(
+			fn (array $postType): string => $postType['value'],
+			$this->postTypes
+		);
 	}
 
 	public function enableConnection(): bool
@@ -130,7 +131,25 @@ class BlockAttributes extends Data
 			return collect();
 		}
 
-		return collect($config);
+		$connections = [];
+
+		foreach ($config as $connection) {
+			if (! is_array($connection)) {
+				continue;
+			}
+
+			$from = $connection['from'] ?? null;
+			$to = $connection['to'] ?? null;
+			$metaKey = $connection['meta_key'] ?? null;
+
+			if (! is_string($from) || ! is_string($to) || ! is_string($metaKey)) {
+				continue;
+			}
+
+			$connections[] = ['from' => $from, 'to' => $to, 'meta_key' => $metaKey];
+		}
+
+		return collect($connections);
 	}
 
 	/**
@@ -138,9 +157,10 @@ class BlockAttributes extends Data
 	 */
 	public function postStatus(): array
 	{
-		return collect($this->postStatus)
-			->map(fn (array $postType): string => $postType['value'])
-			->all();
+		return array_map(
+			fn (array $postStatus): string => $postStatus['value'],
+			$this->postStatus
+		);
 	}
 
 	public function limit(): int
@@ -258,7 +278,7 @@ class BlockAttributes extends Data
 	{
 		$taxonomyTermSlugs = [];
 		foreach ($this->taxonomyTerms as $taxonomy => $terms) {
-			if (! is_array($terms) || [] === $terms) {
+			if ([] === $terms) {
 				continue;
 			}
 

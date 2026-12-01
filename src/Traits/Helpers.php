@@ -13,11 +13,13 @@ trait Helpers
 		return $this->baseUrl() . $path;
 	}
 
+	/**
+	 * Only scheme, host and port: the asset routes live at the domain root,
+	 * while a subdirectory multisite's home URL carries a path.
+	 */
 	private function baseUrl(): string
 	{
-		$url = config('app.url');
-
-		Assert::string($url);
+		$url = home_url();
 
 		$parsed = parse_url($url);
 

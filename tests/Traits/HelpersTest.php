@@ -2,7 +2,19 @@
 
 declare(strict_types=1);
 
-use Illuminate\Support\Facades\Config;
+namespace Yard\QueryBlock\Traits;
+
+/**
+ * Resolved before the global function, so the tests can set the home URL
+ * without a WordPress runtime.
+ */
+function home_url(): string
+{
+	return $GLOBALS['test_home_url'];
+}
+
+namespace Yard\QueryBlock\Tests\Traits;
+
 use Yard\QueryBlock\Traits\Helpers;
 
 beforeEach(function () {
@@ -14,17 +26,27 @@ beforeEach(function () {
 it('can create a url', function () {
 	$path = '/test/path';
 
-	Config::set('app.url', 'https://example.com');
+	$GLOBALS['test_home_url'] = 'https://example.com';
 
 	$url = $this->class->appendToBaseUrl($path);
 
 	expect($url)->toBe('https://example.com/test/path');
 });
 
-it('removes path from the application url', function () {
+it('uses the host of the current site', function () {
 	$path = '/test/path';
 
-	Config::set('app.url', 'https://example.com/subsite-1/');
+	$GLOBALS['test_home_url'] = 'https://subsite.example.com';
+
+	$url = $this->class->appendToBaseUrl($path);
+
+	expect($url)->toBe('https://subsite.example.com/test/path');
+});
+
+it('removes path from the home url', function () {
+	$path = '/test/path';
+
+	$GLOBALS['test_home_url'] = 'https://example.com/subsite-1/';
 
 	$url = $this->class->appendToBaseUrl($path);
 
@@ -34,27 +56,17 @@ it('removes path from the application url', function () {
 it('keeps the port if provided', function () {
 	$path = '/test/path';
 
-	Config::set('app.url', 'https://example.com:8080');
+	$GLOBALS['test_home_url'] = 'https://example.com:8080';
 
 	$url = $this->class->appendToBaseUrl($path);
 
 	expect($url)->toBe('https://example.com:8080/test/path');
 });
 
-it('throws an error when the url is not a string', function () {
-	$path = '/test/path';
-
-	Config::set('app.url', false);
-
-	$this->expectException(\InvalidArgumentException::class);
-
-	$this->class->appendToBaseUrl($path);
-});
-
 it('it does not fail when url is invalid', function () {
 	$path = '/test/path';
 
-	Config::set('app.url', 'not-a-url');
+	$GLOBALS['test_home_url'] = 'not-a-url';
 
 	expect($this->class->appendToBaseUrl($path))->toBe('not-a-url/test/path');
 });

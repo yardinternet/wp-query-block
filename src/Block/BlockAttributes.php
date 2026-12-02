@@ -25,7 +25,7 @@ class BlockAttributes extends Data
 	 * @param LabelValueArray|array{} $stickyPost
 	 * @param LabelValueArray|array{} $excludePosts
 	 * @param LabelValueArray|array{} $postParent
-	 * @param array<string, list<LabelValueArray>>|array{} $taxonomyTerms
+	 * @param array<string, mixed> $taxonomyTerms
 	 * @param array<string, list<array{ label: string, value: int }>>|array{} $connectionPosts
 	 */
 	public function __construct(
@@ -125,31 +125,7 @@ class BlockAttributes extends Data
 	 */
 	private function connectionsConfig(): Collection
 	{
-		$config = config('yard-query-block.connections', []);
-
-		if (! is_array($config)) {
-			return collect();
-		}
-
-		$connections = [];
-
-		foreach ($config as $connection) {
-			if (! is_array($connection)) {
-				continue;
-			}
-
-			$from = $connection['from'] ?? null;
-			$to = $connection['to'] ?? null;
-			$metaKey = $connection['meta_key'] ?? null;
-
-			if (! is_string($from) || ! is_string($to) || ! is_string($metaKey)) {
-				continue;
-			}
-
-			$connections[] = ['from' => $from, 'to' => $to, 'meta_key' => $metaKey];
-		}
-
-		return collect($connections);
+		return collect(ConnectionsConfig::all());
 	}
 
 	/**
@@ -272,17 +248,37 @@ class BlockAttributes extends Data
 	}
 
 	/**
+	 * Block attributes are stored in post content as JSON, so the shape here is
+	 * whatever an earlier editor wrote, not what the constructor promises.
+	 *
 	 * @return array<list<string>>
 	 */
 	public function taxonomyTermSlugs(): array
 	{
 		$taxonomyTermSlugs = [];
+
 		foreach ($this->taxonomyTerms as $taxonomy => $terms) {
-			if ([] === $terms) {
+			if (! is_array($terms)) {
 				continue;
 			}
 
-			$taxonomyTermSlugs[$taxonomy] = array_column($terms, 'value');
+			$slugs = [];
+
+			foreach ($terms as $term) {
+				if (! is_array($term)) {
+					continue;
+				}
+
+				$value = $term['value'] ?? null;
+
+				if (is_string($value)) {
+					$slugs[] = $value;
+				}
+			}
+
+			if ([] !== $slugs) {
+				$taxonomyTermSlugs[$taxonomy] = $slugs;
+			}
 		}
 
 		return $taxonomyTermSlugs;

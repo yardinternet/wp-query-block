@@ -204,6 +204,16 @@ it('returns an empty array if no taxonomy term slugs are set', function () {
 	expect($attributes->taxonomyTermSlugs())->toBe([]);
 });
 
+it('skips taxonomy terms that are not an array', function () {
+	$attributes = BlockAttributes::from(['taxonomyTerms' => ['category' => null, 'type' => [['value' => 'news']]]]);
+	expect($attributes->taxonomyTermSlugs())->toBe(['type' => ['news']]);
+});
+
+it('skips taxonomy terms without a string value', function () {
+	$attributes = BlockAttributes::from(['taxonomyTerms' => ['category' => [['value' => 'news'], ['label' => 'no value'], 'nonsense']]]);
+	expect($attributes->taxonomyTermSlugs())->toBe(['category' => ['news']]);
+});
+
 it('returns the taxonomy relation', function () {
 	$attributes = BlockAttributes::from(['taxonomyRelation' => 'AND']);
 	expect($attributes->taxonomyRelation())->toBe('AND');

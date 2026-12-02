@@ -149,25 +149,15 @@ class Block
 	}
 
 	/**
-	 * @return array<string, string>
+	 * @return list<array{
+	 *	 from: string,
+	 *	 to: string,
+	 *	 meta_key: string,
+	 * }>
 	 */
 	public function connections(): array
 	{
-		$config = config('yard-query-block.connections', []);
-
-		if (! is_array($config)) {
-			return [];
-		}
-
-		$connections = [];
-
-		foreach ($config as $name => $label) {
-			if (is_string($name) && is_string($label)) {
-				$connections[$name] = $label;
-			}
-		}
-
-		return $connections;
+		return ConnectionsConfig::all();
 	}
 
 	/**
